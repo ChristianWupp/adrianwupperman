@@ -504,6 +504,36 @@
   }
 }
 
+/* Slow drift for decorative background blobs (Hero).
+   Transform-only (rotate + scale + translate) so the browser can keep it
+   on the compositor — no layout/paint cost per frame. Duration is long
+   enough that the motion reads as ambient, not animated. */
+@keyframes cf-blob-drift {
+  0% {
+    transform: rotate(0deg) scale(1.4) translate(-2%, 0%);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.5) translate(2%, -2%);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.4) translate(-2%, 0%);
+  }
+}
+
+/* Counter-drift — same shape, mirrored rotation, longer period. Used for
+   the secondary blob so the two layers never align the same way twice. */
+@keyframes cf-blob-drift-alt {
+  0% {
+    transform: rotate(0deg) scale(1.3) translate(2%, 2%);
+  }
+  50% {
+    transform: rotate(-22deg) scale(1.45) translate(-3%, -1%);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.3) translate(2%, 2%);
+  }
+}
+
 /* Motion utilities. Wrapped in @layer utilities so they win over base
    transitions but lose to `!` overrides. Default easing mirrors
    cryptoflow: ease-out for the float, linear for the ring. */
@@ -530,7 +560,23 @@
     animation: cf-float-up 0.8s ease-out 0.6s forwards;
   }
 
-  /* Respect reduced motion — snap to final state, no animation. */
+  /* Ambient drift utilities for Hero background blobs. Long durations
+     (24s / 32s) so the motion reads as "alive" without pulling focus.
+     Kept ease-in-out so the direction changes are soft, not ticky. */
+  .animate-blob-drift {
+    animation: cf-blob-drift 24s ease-in-out infinite;
+    will-change: transform;
+  }
+  .animate-blob-drift-alt {
+    animation: cf-blob-drift-alt 32s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Respect reduced motion — snap to final state, no animation.
+     Text / spin-ring utilities clear transform entirely so they land at
+     their rest position. Blob utilities only drop the animation; the
+     element's base transform (applied in the component) still positions
+     the blob off-center so the gradient stays visible. */
   @media (prefers-reduced-motion: reduce) {
     .animate-spin-ring,
     .animate-float-up,
@@ -540,6 +586,10 @@
       animation: none;
       opacity: 1;
       transform: none;
+    }
+    .animate-blob-drift,
+    .animate-blob-drift-alt {
+      animation: none;
     }
   }
 }

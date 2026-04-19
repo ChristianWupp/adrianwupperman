@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SVGProps } from "react";
 
+import { LogoMark } from "@/components/ui/LogoMark";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
@@ -38,34 +39,6 @@ function XIcon(props: IconProps) {
       {...props}
     >
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
-    </svg>
-  );
-}
-
-// Logo mark — two overlapping circles (riff on cryptoflow's logo lockup)
-// rendering the initials "aw" as a minimal geometric pair. Uses
-// currentColor so the mark inherits text-foreground.
-function LogoMark(props: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 28 20"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      {/* Left ring ("a") */}
-      <circle cx="9" cy="10" r="7" stroke="currentColor" strokeWidth="1.75" />
-      {/* Right ring ("w") — offset right, slightly smaller to read as
-         a lockup rather than two equal circles. */}
-      <circle
-        cx="19"
-        cy="10"
-        r="7"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        opacity="0.6"
-      />
     </svg>
   );
 }

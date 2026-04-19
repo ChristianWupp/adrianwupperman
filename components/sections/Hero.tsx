@@ -1,180 +1,202 @@
-"use client";
-
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-
+import { LogoMark } from "@/components/ui/LogoMark";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
-   Hero section for the landing page.
+   Hero — the landing page opener (p2-t3 rework).
 
-   Content anatomy:
-     - Eyebrow    : tiny neon-green label establishing visual connective
-                    tissue with the rest of the page.
-     - Name       : the display headline. Scales fluidly via `clamp()` so
-                    the type reads confidently from 375px → 1440px.
-     - Tagline    : one-line pitch. Secondary hierarchy, muted.
-     - CTA row    : primary anchor to X (external, noopener+noreferrer)
-                    paired with a subtle secondary link to `#story`.
+   Layout anatomy:
+     - Section: full-viewport-height, overflow hidden so the blobs can
+       extend past the edges without pushing the page.
+     - BackgroundBlob: two large counter-drifting radial gradients
+       (amber top-left, blue bottom-right). Transform-only animation,
+       24s / 32s periods, prefers-reduced-motion freezes them in place.
+     - Bottom fade: dark-to-transparent gradient so the blobs dissolve
+       into the page background as the eye travels to the next section.
+     - Content column (z-20): split-tone H1, short tagline, and the
+       signature glass pill card with spinning amber→blue ring.
 
-   Motion grammar (from design-notes.md):
-     - Entrance: fade + rise + blur-to-sharp on the name.
-     - Staggered children, 80ms apart.
-     - Easing: ease-out for entrances; short spring for the CTA.
-     - prefers-reduced-motion: everything snaps in instantly.
+   Motion grammar:
+     - H1 / tagline / pill enter via `animate-float-up` staggered at
+       0.2s / 0.4s / 0.6s (CSS classes from globals.css).
+     - Spinning ring uses `animate-spin-ring` (1.4s linear infinite).
+     - All of the above respect `prefers-reduced-motion` via the rules
+       already baked into globals.css §§keyframes.
+
+   Renders as a server component — no interactivity, pure CSS animations.
    ------------------------------------------------------------------ */
 
-const X_PROFILE_URL = "https://x.com/adrianwupperman";
+/* Background blob stack. Two absolutely-positioned ellipses of the
+   amber+blue gradient, each animated on a different period so the
+   composition never repeats exactly. CSS variables drive the colors —
+   zero hardcoded hex. */
+function BackgroundBlob() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      {/* Amber blob — top-left. Large, soft, lower opacity so it reads as
+          a wash rather than a shape. `will-change: transform` hints the
+          compositor to keep this on its own GPU layer. */}
+      <div
+        className="animate-blob-drift absolute -top-[30%] -left-[20%] h-[90vmax] w-[90vmax] opacity-70 mix-blend-screen"
+        style={{
+          background:
+            "radial-gradient(closest-side, var(--neon-primary-soft), transparent 70%)",
+        }}
+      />
+      {/* Electric blue blob — bottom-right. Slightly smaller and running
+          on a longer period / reverse rotation so the two layers rarely
+          align. Blend mode "screen" so the blobs lighten the base layer
+          instead of stacking into a muddy mix. */}
+      <div
+        className="animate-blob-drift-alt absolute -right-[25%] -bottom-[35%] h-[85vmax] w-[85vmax] opacity-65 mix-blend-screen"
+        style={{
+          background:
+            "radial-gradient(closest-side, var(--neon-blue-soft), transparent 70%)",
+        }}
+      />
+      {/* Tiny center accent — a smaller amber dot behind the pill to
+          reinforce the CTA zone without committing the full halo glow. */}
+      <div
+        className="absolute top-1/2 left-1/2 h-[55vmin] w-[55vmin] -translate-x-1/2 -translate-y-1/2 opacity-40"
+        style={{
+          background:
+            "radial-gradient(closest-side, var(--neon-primary-soft), transparent 75%)",
+        }}
+      />
+    </div>
+  );
+}
 
-// Ease curve picked to match the `ease-out` grammar in design-notes §9.
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+/* Spinning ring SVG — mirrors the cryptoflow hero pattern.
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const riseVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: EASE_OUT },
-  },
-};
-
-// Name gets its own variant so we can layer blur → sharp on top of the
-// shared rise/fade. Duration is a touch longer to let the blur breathe.
-const nameVariants: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.7, ease: EASE_OUT },
-  },
-};
-
-// CTA row gets a tiny spring on the primary button so it feels alive.
-const ctaVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 260, damping: 26, mass: 0.9 },
-  },
-};
+   NOTE on hardcoded colors: SVG `<stop>` elements don't resolve CSS
+   custom properties reliably across browsers (Safari in particular
+   drops `stopColor="var(--neon-primary)"` to currentColor). The two
+   literals below are the oklch conversions of `--neon-primary` (amber
+   #F59E0B) and `--neon-blue` (electric blue #3B82F6) — if those tokens
+   change in globals.css, update the stop values here in tandem. This is
+   the documented exception to the "no hardcoded hex" rule for this
+   project. Flagged in the p2-t3 commit message. */
+function SpinRing() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className="h-7 w-7 shrink-0"
+    >
+      <defs>
+        <linearGradient
+          id="hero-ring-gradient"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+        >
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#3B82F6" />
+        </linearGradient>
+      </defs>
+      {/* Muted base ring — the un-progressed track. `stroke="currentColor"`
+          + the `text-muted` parent class keeps it token-driven. */}
+      <circle
+        cx="16"
+        cy="16"
+        r="12"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        fill="none"
+        className="text-muted"
+      />
+      {/* Foreground arc — the animated quarter of the ring. `animate-spin-ring`
+          is the shared 1.4s linear infinite utility. */}
+      <path
+        d="M 16 4 A 12 12 0 0 1 28 16"
+        stroke="url(#hero-ring-gradient)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        fill="none"
+        className="animate-spin-ring"
+      />
+    </svg>
+  );
+}
 
 export function Hero() {
-  const prefersReducedMotion = useReducedMotion();
-
-  // When reduced motion is requested we skip every transform/filter by
-  // jumping straight to the visible state and stripping transitions.
-  const initial = prefersReducedMotion ? "visible" : "hidden";
-  const animate = "visible";
-
   return (
     <section
+      id="home"
       aria-labelledby="hero-heading"
       className={cn(
-        "relative isolate flex min-h-[100svh] w-full items-center justify-center overflow-hidden",
-        "bg-neon-wash px-6 py-24 sm:px-10 lg:px-16"
+        // Full-height stage with room for the Navbar pill above.
+        "relative isolate flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden",
+        // pt accounts for the fixed navbar (24px top + ~56px pill + breathing room).
+        "px-6 pt-[140px] pb-24 sm:px-10 lg:px-16"
       )}
     >
-      {/* Faint lattice behind content — keeps the hero quiet but textured. */}
+      {/* Animated amber + blue gradient stage behind the content. */}
+      <BackgroundBlob />
+
+      {/* Bottom fade — the blobs dissolve into the page background so the
+          Hero doesn't end with a hard seam against the next section. */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-grid-faint opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent_80%)]"
+        className="absolute inset-x-0 bottom-0 z-10 h-1/3 bg-gradient-to-t from-background to-transparent"
       />
 
-      <motion.div
-        initial={initial}
-        animate={animate}
-        variants={containerVariants}
-        className="relative z-10 flex max-w-4xl flex-col items-center gap-6 text-center sm:gap-8"
-      >
-        <motion.span
-          variants={riseVariants}
-          className="font-mono text-[0.7rem] tracking-wider text-neon-primary uppercase sm:text-xs"
-        >
-          Personal site
-        </motion.span>
-
-        <motion.h1
+      <div className="relative z-20 flex w-full flex-col items-center text-center">
+        <h1
           id="hero-heading"
-          variants={nameVariants}
           className={cn(
-            "font-display font-semibold text-balance text-foreground",
-            // Fluid type: 40px at 375 → ~128px at 1440+.
+            "animate-float-up font-display font-semibold text-balance",
+            // Fluid type cap ~128px — matches cryptoflow scale at 1440+.
             "text-[clamp(2.75rem,10vw,8rem)]",
             "leading-[0.95] tracking-tighter"
           )}
         >
-          Adrian Wupperman
-        </motion.h1>
+          {/* Split-tone — leading phrase muted, name in foreground. Reads
+              as a statement ("builder of — Adrian Wupperman") instead of a
+              naked label. Justified in the p2-t3 commit message. */}
+          <span className="block text-muted-foreground">Builder of</span>
+          <span className="block text-foreground">products in public</span>
+        </h1>
 
-        <motion.p
-          variants={riseVariants}
+        <p
           className={cn(
-            "max-w-xl text-balance text-muted-foreground",
+            "animate-float-up-delay-1 mt-6 max-w-xl text-balance text-muted-foreground",
             "text-base leading-relaxed sm:text-lg"
           )}
         >
-          Building products, shipping in public.{" "}
+          Shipping small, fast, and out loud.{" "}
           <span className="text-foreground">Mostly on X.</span>
-        </motion.p>
+        </p>
 
-        <motion.div
-          variants={ctaVariants}
-          className="mt-2 flex w-full flex-col items-center gap-4 sm:mt-4 sm:w-auto sm:flex-row sm:gap-6"
-        >
-          <a
-            href={X_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+        {/* Signature pill card — glass surface + logo + label + spinning ring.
+            mt-16 drops it below the text so it feels like a separate object,
+            not a sibling paragraph. animate-float-up-delay-3 lands it after
+            the text has finished rising. */}
+        <div className="animate-float-up-delay-3 mt-16 flex justify-center">
+          <div
             className={cn(
-              // Shape + size — 44px min-height satisfies the a11y floor.
-              "group inline-flex h-12 w-full min-w-[11rem] items-center justify-center gap-2 rounded-full px-6 sm:w-auto",
-              // Color: the signature neon fill + dark green-tinted ink.
-              "bg-primary text-primary-foreground",
-              // Type
-              "text-sm font-semibold tracking-tight sm:text-base",
-              // Motion: CTA hover scale per design-notes §9.
-              "transition-transform duration-150 ease-out hover:scale-[1.02] active:scale-[0.98]",
-              // Glow: primary halo; one-glow-per-viewport rule still holds.
-              "shadow-glow-primary",
-              // Focus visibility
-              "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              "glass-card flex items-center gap-3 rounded-[20px] px-5 py-3 sm:gap-4 sm:px-6 sm:py-4"
             )}
           >
-            Follow on X
-            <ArrowUpRight
-              aria-hidden
-              className="size-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
-
-          <a
-            href="#story"
-            className={cn(
-              // h-11 (44px) satisfies the 44x44 touch-target a11y floor.
-              "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground",
-              "transition-colors duration-150 ease-out hover:text-foreground",
-              "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-            )}
-          >
-            Read my story
-            <span aria-hidden className="text-neon-primary">
-              →
+            <LogoMark className="h-6 w-9 shrink-0 text-foreground sm:h-7 sm:w-10" />
+            <span
+              className={cn(
+                "text-sm font-medium whitespace-nowrap text-foreground",
+                "sm:text-base"
+              )}
+            >
+              Building products in public
             </span>
-          </a>
-        </motion.div>
-      </motion.div>
+            <SpinRing />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
