@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   Tailwind v4 @theme block.
+   Everything here becomes a utility: bg-background, text-foreground,
+   shadow-glow-primary, rounded-2xl, etc.
+   Values are wired through CSS variables so :root / .dark can swap.
+   ------------------------------------------------------------------ */
+@theme inline {
+  /* Core surface tokens (shadcn) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Extended surface tokens */
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-sunken: var(--surface-sunken);
+
+  /* Neon accent palette — the signature of this site */
+  --color-neon-primary: var(--neon-primary);
+  --color-neon-primary-soft: var(--neon-primary-soft);
+  --color-neon-violet: var(--neon-violet);
+  --color-neon-violet-soft: var(--neon-violet-soft);
+  --color-neon-blue: var(--neon-blue);
+  --color-neon-blue-soft: var(--neon-blue-soft);
+
+  /* Semantic */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  /* shadcn chart + sidebar tokens (preserve scaffold) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Typography: reuse Geist from the scaffold — no new deps */
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+
+  /* Tracking (letter-spacing) — tighter on huge display type */
+  --tracking-tighter: -0.04em;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+
+  /* Leading (line-height) — generous for body, tight for display */
+  --leading-display: 0.95;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  /* Spacing scale — 4pt base. Tailwind v4 uses --spacing as a single
+     unit; we keep that default (0.25rem) and add named aliases so
+     sections can use `p-(--space-6)` or the semantic token. */
+  --spacing: 0.25rem;
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+  --space-32: 8rem; /* 128 */
+
+  /* Radii — bento cards lean xl/2xl for that "soft slab" feel */
+  --radius-sm: calc(var(--radius) * 0.6); /* ~0.5rem */
+  --radius-md: calc(var(--radius) * 0.85); /* ~0.7rem */
+  --radius-lg: var(--radius); /* ~0.875rem */
+  --radius-xl: calc(var(--radius) * 1.4); /* ~1.25rem */
+  --radius-2xl: calc(var(--radius) * 2); /* ~1.75rem */
+  --radius-3xl: calc(var(--radius) * 2.6);
+  --radius-4xl: calc(var(--radius) * 3.2);
+
+  /* Shadows — three neon glows + a grounded card shadow.
+     oklch alpha variants so glow colors feel native to the palette. */
+  --shadow-card:
+    0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 24px 48px -24px oklch(0 0 0 / 0.6);
+  --shadow-card-hover:
+    0 1px 0 0 oklch(1 0 0 / 0.06) inset, 0 32px 64px -24px oklch(0 0 0 / 0.75);
+  --shadow-glow-primary:
+    0 0 0 1px oklch(0.88 0.23 142 / 0.25),
+    0 0 24px -4px oklch(0.88 0.23 142 / 0.45),
+    0 0 64px -8px oklch(0.88 0.23 142 / 0.25);
+  --shadow-glow-violet:
+    0 0 0 1px oklch(0.72 0.23 300 / 0.25),
+    0 0 24px -4px oklch(0.72 0.23 300 / 0.45),
+    0 0 64px -8px oklch(0.72 0.23 300 / 0.25);
+  --shadow-glow-blue:
+    0 0 0 1px oklch(0.75 0.2 230 / 0.25),
+    0 0 24px -4px oklch(0.75 0.2 230 / 0.45),
+    0 0 64px -8px oklch(0.75 0.2 230 / 0.25);
+}
+
+/* ------------------------------------------------------------------
+   LIGHT MODE (kept for shadcn parity; project default is .dark).
+   ------------------------------------------------------------------ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --surface-elevated: oklch(0.985 0 0);
+  --surface-sunken: oklch(0.955 0 0);
+  --neon-primary: oklch(0.72 0.2 142);
+  --neon-primary-soft: oklch(0.72 0.2 142 / 0.14);
+  --neon-violet: oklch(0.58 0.22 300);
+  --neon-violet-soft: oklch(0.58 0.22 300 / 0.14);
+  --neon-blue: oklch(0.58 0.18 230);
+  --neon-blue-soft: oklch(0.58 0.18 230 / 0.14);
+  --success: oklch(0.7 0.17 145);
+  --success-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.8 0.15 75);
+  --warning-foreground: oklch(0.145 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* ------------------------------------------------------------------
+   DARK MODE — project default.
+   Near-black background (slightly warm), near-white foreground (warm),
+   and the signature neon palette.
+   ------------------------------------------------------------------ */
+.dark {
+  /* Surfaces — not pure black. A hair warm so the neons don't feel clinical. */
+  --background: oklch(
+    0.13 0.005 260
+  ); /* near-black, tiny cool-blue undertone */
+  --foreground: oklch(
+    0.97 0.005 85
+  ); /* warm white — feels human, not clinical */
+
+  /* Elevation ladder: sunken < background < card < surface-elevated < popover */
+  --surface-sunken: oklch(0.1 0.005 260);
+  --card: oklch(0.17 0.006 260);
+  --card-foreground: oklch(0.97 0.005 85);
+  --surface-elevated: oklch(0.2 0.006 260);
+  --popover: oklch(0.2 0.006 260);
+  --popover-foreground: oklch(0.97 0.005 85);
+
+  /* Primary = the signature electric green. Body text over dark bg is
+     safe at ~0.88 L + max chroma; we use a softer variant for large
+     fills so it doesn't scream. */
+  --primary: oklch(0.88 0.23 142);
+  --primary-foreground: oklch(0.13 0.02 142); /* dark green-tinted ink */
+
+  --secondary: oklch(0.22 0.006 260);
+  --secondary-foreground: oklch(0.97 0.005 85);
+
+  --muted: oklch(0.22 0.006 260);
+  --muted-foreground: oklch(0.7 0.01 260); /* soft gray for body secondary */
+
+  --accent: oklch(0.24 0.008 260);
+  --accent-foreground: oklch(0.97 0.005 85);
+
+  --destructive: oklch(0.68 0.22 25);
+  --destructive-foreground: oklch(0.97 0.005 85);
+
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.88 0.23 142 / 0.5); /* primary neon at 50% for focus rings */
+
+  /* Neon palette
+     - *-primary: headings / accents / glow (full saturation, high L)
+     - *-soft: card washes / tinted backgrounds (transparent) */
+  --neon-primary: oklch(0.88 0.23 142);
+  --neon-primary-soft: oklch(0.88 0.23 142 / 0.12);
+  --neon-violet: oklch(0.72 0.23 300);
+  --neon-violet-soft: oklch(0.72 0.23 300 / 0.12);
+  --neon-blue: oklch(0.78 0.18 230);
+  --neon-blue-soft: oklch(0.78 0.18 230 / 0.12);
+
+  /* Semantic */
+  --success: oklch(0.82 0.18 145);
+  --success-foreground: oklch(0.13 0.02 145);
+  --warning: oklch(0.85 0.17 75);
+  --warning-foreground: oklch(0.13 0.02 75);
+
+  /* chart tokens — preserve scaffold defaults */
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+
+  /* sidebar tokens — rewired so any shadcn sidebar blends with dark-neon */
+  --sidebar: oklch(0.17 0.006 260);
+  --sidebar-foreground: oklch(0.97 0.005 85);
+  --sidebar-primary: oklch(0.88 0.23 142);
+  --sidebar-primary-foreground: oklch(0.13 0.02 142);
+  --sidebar-accent: oklch(0.24 0.008 260);
+  --sidebar-accent-foreground: oklch(0.97 0.005 85);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --sidebar-ring: oklch(0.88 0.23 142 / 0.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Display type defaults — override with classes when needed */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-tight);
+  }
+}
+
+/* Custom utility: a subtle radial neon wash behind content, for hero sections. */
+@utility bg-neon-wash {
+  background:
+    radial-gradient(
+      ellipse 60% 80% at 50% 0%,
+      var(--neon-primary-soft),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 60% at 90% 20%,
+      var(--neon-violet-soft),
+      transparent 70%
+    ),
+    var(--background);
+}
+
+/* Grid background — for bento sections that want a faint lattice behind cards. */
+@utility bg-grid-faint {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
