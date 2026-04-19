@@ -162,7 +162,8 @@ export function Hero() {
           <a
             href="#story"
             className={cn(
-              "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground",
+              // h-11 (44px) satisfies the 44x44 touch-target a11y floor.
+              "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground",
               "transition-colors duration-150 ease-out hover:text-foreground",
               "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             )}
