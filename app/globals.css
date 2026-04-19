@@ -7,8 +7,12 @@
 /* ------------------------------------------------------------------
    Tailwind v4 @theme block.
    Everything here becomes a utility: bg-background, text-foreground,
-   shadow-glow-primary, rounded-2xl, etc.
+   shadow-glow-primary, rounded-2xl, bg-gradient-amber-blue, etc.
    Values are wired through CSS variables so :root / .dark can swap.
+
+   v2 palette (April 2026): amber + electric blue gradient identity
+   replaces the v1 neon-green monochrome. Rationale + contrast numbers
+   live in design-notes.md §14.
    ------------------------------------------------------------------ */
 @theme inline {
   /* Core surface tokens (shadcn) */
@@ -36,13 +40,23 @@
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-sunken: var(--surface-sunken);
 
-  /* Neon accent palette — the signature of this site */
+  /* Neon accent palette — the signature of this site.
+     v2: --neon-primary is AMBER, --neon-blue is ELECTRIC BLUE.
+     --neon-violet is demoted to tertiary but kept (Story timeline uses it). */
   --color-neon-primary: var(--neon-primary);
   --color-neon-primary-soft: var(--neon-primary-soft);
   --color-neon-violet: var(--neon-violet);
   --color-neon-violet-soft: var(--neon-violet-soft);
   --color-neon-blue: var(--neon-blue);
   --color-neon-blue-soft: var(--neon-blue-soft);
+
+  /* v2: signature gradients. Expose as Tailwind background utilities via
+     the `--background-*` namespace so `bg-gradient-amber-blue` resolves. */
+  --background-image-gradient-amber-blue: var(--gradient-amber-blue);
+  --background-image-gradient-amber-blue-soft: var(--gradient-amber-blue-soft);
+  --background-image-gradient-amber-blue-radial: var(
+    --gradient-amber-blue-radial
+  );
 
   /* Semantic */
   --color-success: var(--success);
@@ -65,7 +79,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Typography: reuse Geist from the scaffold — no new deps */
+  /* Typography: reuse Geist from the scaffold — no new deps.
+     Geist's 85h warm foreground already carries the human feel a body-font
+     swap would buy us; reserving Inter for a later pass keeps the bundle
+     lean and avoids a layout-shift reshuffle. Justified in design-notes §14. */
   --font-sans:
     var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, "Helvetica Neue", sans-serif;
@@ -108,7 +125,9 @@
   --space-24: 6rem; /* 96 */
   --space-32: 8rem; /* 128 */
 
-  /* Radii — bento cards lean xl/2xl for that "soft slab" feel */
+  /* Radii — bento cards lean xl/2xl for that "soft slab" feel.
+     v2 adds 4xl because cryptoflow uses rounded-[40px] for its giant
+     glass bento cards; we want the same utility named, not inline. */
   --radius-sm: calc(var(--radius) * 0.6); /* ~0.5rem */
   --radius-md: calc(var(--radius) * 0.85); /* ~0.7rem */
   --radius-lg: var(--radius); /* ~0.875rem */
@@ -117,24 +136,48 @@
   --radius-3xl: calc(var(--radius) * 2.6);
   --radius-4xl: calc(var(--radius) * 3.2);
 
-  /* Shadows — three neon glows + a grounded card shadow.
+  /* Display type ceiling — huge fluid headlines up to ~128px / 144px.
+     Gives sections an opinionated utility for the cryptoflow-scale
+     wordmarks without per-component `clamp()` soup. */
+  --text-display-xl: clamp(2.5rem, 8vw, 6rem);
+  --text-display-2xl: clamp(2.75rem, 10vw, 7.5rem);
+  --text-display-3xl: clamp(3rem, 12vw, 9rem);
+
+  /* Shadows — grounded card shadows + four glow tiers.
+     v2 glows are heavier (larger blur radius, brighter inner ring)
+     so the amber/blue halos feel like the hero signal, not a hint.
      oklch alpha variants so glow colors feel native to the palette. */
   --shadow-card:
     0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 24px 48px -24px oklch(0 0 0 / 0.6);
   --shadow-card-hover:
     0 1px 0 0 oklch(1 0 0 / 0.06) inset, 0 32px 64px -24px oklch(0 0 0 / 0.75);
+
+  /* Signature halo — AMBER. Three layers, brighter + wider than v1.
+     1px inner ring @ 30% alpha, 32px soft halo @ 55% alpha, 96px ambient wash. */
   --shadow-glow-primary:
-    0 0 0 1px oklch(0.88 0.23 142 / 0.25),
-    0 0 24px -4px oklch(0.88 0.23 142 / 0.45),
-    0 0 64px -8px oklch(0.88 0.23 142 / 0.25);
+    0 0 0 1px oklch(0.78 0.17 70 / 0.32),
+    0 0 32px -4px oklch(0.78 0.17 70 / 0.55),
+    0 0 96px -8px oklch(0.78 0.17 70 / 0.32);
+
+  /* Electric blue halo — same structure, tuned for the blue token. */
+  --shadow-glow-blue:
+    0 0 0 1px oklch(0.66 0.18 258 / 0.32),
+    0 0 32px -4px oklch(0.66 0.18 258 / 0.55),
+    0 0 96px -8px oklch(0.66 0.18 258 / 0.32);
+
+  /* Cross halo — amber inner ring + blue ambient wash. Signature of the
+     site: reads as "amber → blue gradient wrapped in light". */
+  --shadow-glow-cross:
+    0 0 0 1px oklch(0.78 0.17 70 / 0.35),
+    0 0 28px -4px oklch(0.78 0.17 70 / 0.5),
+    0 0 72px -6px oklch(0.66 0.18 258 / 0.45),
+    0 0 128px -12px oklch(0.66 0.18 258 / 0.3);
+
+  /* Violet retained for Story timeline continuity. Not promoted. */
   --shadow-glow-violet:
     0 0 0 1px oklch(0.72 0.23 300 / 0.25),
     0 0 24px -4px oklch(0.72 0.23 300 / 0.45),
     0 0 64px -8px oklch(0.72 0.23 300 / 0.25);
-  --shadow-glow-blue:
-    0 0 0 1px oklch(0.75 0.2 230 / 0.25),
-    0 0 24px -4px oklch(0.75 0.2 230 / 0.45),
-    0 0 64px -8px oklch(0.75 0.2 230 / 0.25);
 }
 
 /* ------------------------------------------------------------------
@@ -162,12 +205,36 @@
   --ring: oklch(0.708 0 0);
   --surface-elevated: oklch(0.985 0 0);
   --surface-sunken: oklch(0.955 0 0);
-  --neon-primary: oklch(0.72 0.2 142);
-  --neon-primary-soft: oklch(0.72 0.2 142 / 0.14);
+  /* v2 neon tokens — amber + electric blue. Light-mode values darken the
+     lightness so they stay legible on white surfaces. */
+  --neon-primary: oklch(0.7 0.17 70); /* amber darkened for light bg */
+  --neon-primary-soft: oklch(0.7 0.17 70 / 0.14);
+  --neon-blue: oklch(0.58 0.18 258); /* electric blue darkened */
+  --neon-blue-soft: oklch(0.58 0.18 258 / 0.14);
   --neon-violet: oklch(0.58 0.22 300);
   --neon-violet-soft: oklch(0.58 0.22 300 / 0.14);
-  --neon-blue: oklch(0.58 0.18 230);
-  --neon-blue-soft: oklch(0.58 0.18 230 / 0.14);
+  /* Gradient tokens — same recipe, lightness-calibrated colors. */
+  --gradient-amber-blue: linear-gradient(
+    135deg,
+    oklch(0.7 0.17 70),
+    oklch(0.58 0.18 258)
+  );
+  --gradient-amber-blue-soft: linear-gradient(
+    135deg,
+    oklch(0.7 0.17 70 / 0.22),
+    oklch(0.58 0.18 258 / 0.22)
+  );
+  --gradient-amber-blue-radial:
+    radial-gradient(
+      ellipse 70% 80% at 30% 20%,
+      oklch(0.7 0.17 70 / 0.18),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 60% 80% at 80% 60%,
+      oklch(0.58 0.18 258 / 0.18),
+      transparent 70%
+    );
   --success: oklch(0.7 0.17 145);
   --success-foreground: oklch(0.145 0 0);
   --warning: oklch(0.8 0.15 75);
@@ -190,8 +257,8 @@
 
 /* ------------------------------------------------------------------
    DARK MODE — project default.
-   Near-black background (slightly warm), near-white foreground (warm),
-   and the signature neon palette.
+   Near-black base (warm undertone), warm near-white foreground, and
+   the v2 amber + electric blue signature palette.
    ------------------------------------------------------------------ */
 .dark {
   /* Surfaces — not pure black. A hair warm so the neons don't feel clinical. */
@@ -210,11 +277,14 @@
   --popover: oklch(0.2 0.006 260);
   --popover-foreground: oklch(0.97 0.005 85);
 
-  /* Primary = the signature electric green. Body text over dark bg is
-     safe at ~0.88 L + max chroma; we use a softer variant for large
-     fills so it doesn't scream. */
-  --primary: oklch(0.88 0.23 142);
-  --primary-foreground: oklch(0.13 0.02 142); /* dark green-tinted ink */
+  /* Primary = the signature AMBER. Body text over amber would be tight,
+     so primary-foreground is a dark near-black-amber ink (high contrast,
+     warm, matches the palette). The gradient belongs on surfaces, not text
+     — it breaks accessibility when applied to running body copy. */
+  --primary: oklch(0.78 0.17 70); /* amber ≈ #F59E0B */
+  --primary-foreground: oklch(
+    0.18 0.05 70
+  ); /* dark amber-tinted ink for CTA text */
 
   --secondary: oklch(0.22 0.006 260);
   --secondary-foreground: oklch(0.97 0.005 85);
@@ -230,17 +300,46 @@
 
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.12);
-  --ring: oklch(0.88 0.23 142 / 0.5); /* primary neon at 50% for focus rings */
+  --ring: oklch(0.78 0.17 70 / 0.55); /* amber at 55% for focus rings */
 
-  /* Neon palette
-     - *-primary: headings / accents / glow (full saturation, high L)
-     - *-soft: card washes / tinted backgrounds (transparent) */
-  --neon-primary: oklch(0.88 0.23 142);
-  --neon-primary-soft: oklch(0.88 0.23 142 / 0.12);
+  /* Neon palette v2
+     - amber primary — signature, CTA fills, brand accent
+     - electric blue — cryptoflow-style secondary, gradient partner
+     - violet (tertiary) — retained for Story timeline + anything tagged
+       as "quieter narrative"; not used on new components in v2. */
+  --neon-primary: oklch(0.78 0.17 70); /* AMBER #F59E0B */
+  --neon-primary-soft: oklch(0.78 0.17 70 / 0.14);
+  --neon-blue: oklch(0.66 0.18 258); /* ELECTRIC BLUE #3B82F6 */
+  --neon-blue-soft: oklch(0.66 0.18 258 / 0.14);
   --neon-violet: oklch(0.72 0.23 300);
   --neon-violet-soft: oklch(0.72 0.23 300 / 0.12);
-  --neon-blue: oklch(0.78 0.18 230);
-  --neon-blue-soft: oklch(0.78 0.18 230 / 0.12);
+
+  /* Signature gradient tokens. Used by utilities (gradient-border,
+     bg-gradient-amber-blue, bg-neon-wash) and by direct `style` props
+     when a component needs the gradient on a specific layer. All three
+     are token-driven: tweak `--neon-primary` / `--neon-blue` once and
+     every gradient follows. */
+  --gradient-amber-blue: linear-gradient(
+    135deg,
+    var(--neon-primary),
+    var(--neon-blue)
+  );
+  --gradient-amber-blue-soft: linear-gradient(
+    135deg,
+    oklch(0.78 0.17 70 / 0.25),
+    oklch(0.66 0.18 258 / 0.25)
+  );
+  --gradient-amber-blue-radial:
+    radial-gradient(
+      ellipse 70% 80% at 30% 20%,
+      oklch(0.78 0.17 70 / 0.22),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 80% at 80% 60%,
+      oklch(0.66 0.18 258 / 0.22),
+      transparent 70%
+    );
 
   /* Semantic */
   --success: oklch(0.82 0.18 145);
@@ -255,15 +354,15 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
 
-  /* sidebar tokens — rewired so any shadcn sidebar blends with dark-neon */
+  /* sidebar tokens — rewired so any shadcn sidebar blends with dark+amber */
   --sidebar: oklch(0.17 0.006 260);
   --sidebar-foreground: oklch(0.97 0.005 85);
-  --sidebar-primary: oklch(0.88 0.23 142);
-  --sidebar-primary-foreground: oklch(0.13 0.02 142);
+  --sidebar-primary: oklch(0.78 0.17 70);
+  --sidebar-primary-foreground: oklch(0.18 0.05 70);
   --sidebar-accent: oklch(0.24 0.008 260);
   --sidebar-accent-foreground: oklch(0.97 0.005 85);
   --sidebar-border: oklch(1 0 0 / 0.08);
-  --sidebar-ring: oklch(0.88 0.23 142 / 0.5);
+  --sidebar-ring: oklch(0.78 0.17 70 / 0.55);
 }
 
 @layer base {
@@ -287,20 +386,17 @@
   }
 }
 
-/* Custom utility: a subtle radial neon wash behind content, for hero sections. */
+/* ------------------------------------------------------------------
+   Utilities — dark neon washes + the v2 gradient / glass / ring layer.
+   All utilities reference CSS variables so there are zero hardcoded
+   hex values below this line.
+   ------------------------------------------------------------------ */
+
+/* v1 neon wash — now driven by the amber+blue gradient tokens. Same
+   utility name so existing sections (Hero, Styleguide header) pick up
+   the new palette without a component-level change. */
 @utility bg-neon-wash {
-  background:
-    radial-gradient(
-      ellipse 60% 80% at 50% 0%,
-      var(--neon-primary-soft),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 40% 60% at 90% 20%,
-      var(--neon-violet-soft),
-      transparent 70%
-    ),
-    var(--background);
+  background: var(--gradient-amber-blue-radial), var(--background);
 }
 
 /* Grid background — for bento sections that want a faint lattice behind cards. */
@@ -309,4 +405,191 @@
     linear-gradient(to right, oklch(1 0 0 / 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, oklch(1 0 0 / 0.03) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Gradient background fills — thin aliases that Tailwind cannot emit
+   from the `--background-image-*` theme keys on every preset (we keep
+   explicit utilities so `bg-gradient-amber-blue` always resolves). */
+@utility bg-gradient-amber-blue {
+  background-image: var(--gradient-amber-blue);
+}
+
+@utility bg-gradient-amber-blue-soft {
+  background-image: var(--gradient-amber-blue-soft);
+}
+
+/* ------------------------------------------------------------------
+   Gradient border — the cryptoflow signature CTA treatment.
+   Reproduces `.gradient-border-btn::before` with mask-composite so the
+   gradient paints only the 1.5px ring and the inner surface stays
+   transparent-to-parent. Works on any element that is a positioning
+   context (`relative`) and has a `border-radius`.
+
+   Usage:
+     <a class="gradient-border rounded-full px-6 py-2">Get started</a>
+   or override the stroke width with the `--gb-width` var:
+     <a class="gradient-border [--gb-width:2px]" ...>
+   ------------------------------------------------------------------ */
+@layer utilities {
+  .gradient-border {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--gb-width, 1.5px);
+    border-radius: inherit;
+    background: var(--gradient-amber-blue);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Glass utilities — the cryptoflow navbar / hero pill pattern.
+   `glass-pill` is the round floating bar; `glass-card` is the squared
+   bento surface. Both use the same surface alpha and hairline so they
+   feel part of one system.
+   ------------------------------------------------------------------ */
+@utility glass-pill {
+  background-color: oklch(1 0 0 / 0.05);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  border-radius: 9999px;
+  box-shadow: 0 4px 24px oklch(0 0 0 / 0.4);
+}
+
+@utility glass-card {
+  background-color: oklch(1 0 0 / 0.04);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+    0 24px 48px -24px oklch(0 0 0 / 0.65);
+}
+
+/* ------------------------------------------------------------------
+   Keyframes — direct ports of cryptoflow's cf-* motion so the Hero pill,
+   stat cards, and decorative rings share one motion vocabulary with the
+   reference site while staying in our token system.
+   ------------------------------------------------------------------ */
+@keyframes cf-spin-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cf-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Slow drift for decorative background blobs (Hero).
+   Transform-only (rotate + scale + translate) so the browser can keep it
+   on the compositor — no layout/paint cost per frame. Duration is long
+   enough that the motion reads as ambient, not animated. */
+@keyframes cf-blob-drift {
+  0% {
+    transform: rotate(0deg) scale(1.4) translate(-2%, 0%);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.5) translate(2%, -2%);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.4) translate(-2%, 0%);
+  }
+}
+
+/* Counter-drift — same shape, mirrored rotation, longer period. Used for
+   the secondary blob so the two layers never align the same way twice. */
+@keyframes cf-blob-drift-alt {
+  0% {
+    transform: rotate(0deg) scale(1.3) translate(2%, 2%);
+  }
+  50% {
+    transform: rotate(-22deg) scale(1.45) translate(-3%, -1%);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.3) translate(2%, 2%);
+  }
+}
+
+/* Motion utilities. Wrapped in @layer utilities so they win over base
+   transitions but lose to `!` overrides. Default easing mirrors
+   cryptoflow: ease-out for the float, linear for the ring. */
+@layer utilities {
+  .animate-spin-ring {
+    animation: cf-spin-ring 1.4s linear infinite;
+    transform-origin: center;
+    transform-box: view-box;
+  }
+  .animate-float-up {
+    opacity: 0;
+    animation: cf-float-up 0.8s ease-out forwards;
+  }
+  .animate-float-up-delay-1 {
+    opacity: 0;
+    animation: cf-float-up 0.8s ease-out 0.2s forwards;
+  }
+  .animate-float-up-delay-2 {
+    opacity: 0;
+    animation: cf-float-up 0.8s ease-out 0.4s forwards;
+  }
+  .animate-float-up-delay-3 {
+    opacity: 0;
+    animation: cf-float-up 0.8s ease-out 0.6s forwards;
+  }
+
+  /* Ambient drift utilities for Hero background blobs. Long durations
+     (24s / 32s) so the motion reads as "alive" without pulling focus.
+     Kept ease-in-out so the direction changes are soft, not ticky. */
+  .animate-blob-drift {
+    animation: cf-blob-drift 24s ease-in-out infinite;
+    will-change: transform;
+  }
+  .animate-blob-drift-alt {
+    animation: cf-blob-drift-alt 32s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Respect reduced motion — snap to final state, no animation.
+     Text / spin-ring utilities clear transform entirely so they land at
+     their rest position. Blob utilities only drop the animation; the
+     element's base transform (applied in the component) still positions
+     the blob off-center so the gradient stays visible. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-spin-ring,
+    .animate-float-up,
+    .animate-float-up-delay-1,
+    .animate-float-up-delay-2,
+    .animate-float-up-delay-3 {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    .animate-blob-drift,
+    .animate-blob-drift-alt {
+      animation: none;
+    }
+  }
 }

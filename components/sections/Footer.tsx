@@ -1,25 +1,38 @@
 import { Mail } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
+import { LogoMark } from "@/components/ui/LogoMark";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
-   Footer — the quiet close.
+   Footer — the quiet close (p2-t7 upgrade).
 
-   Design-notes §11 calls for a minimal, dark-grounded footer with a
-   single-column logo/nav/social/copyright rhythm. This implementation
-   collapses that to two clusters (identity + socials) that stack on
-   mobile and sit side-by-side on desktop.
+   Three vertical blocks separated by hairline rules, all inside a
+   single <footer> at `max-w-5xl`:
 
-   Audience lives on X — so the X/Twitter link is the primary action of
-   the whole footer. It gets:
-     - the signature neon-primary color (the only icon so colored here),
-     - a slightly larger icon (size-6 vs size-5 on the rest),
-     - a hover neon halo via `shadow-glow-primary`.
-   All other social icons stay neutral and only brighten / lift on
-   hover, preserving the "one glow per viewport" rule from §7.
+     1. CTA banner (top)
+        - Short eyebrow + short headline + single-sentence lede.
+        - Big gradient-border "Follow on X" pill.
+        - Centered, max-w-3xl mx-auto, py-16 sm:py-20.
 
-   No Framer Motion — the footer is static chrome; a mount is fine.
+     2. Contact row (middle)
+        - Email link (Mail icon + address, `mailto:`) on the left.
+        - Social icons on the right — X prominent (amber + halo),
+          GitHub + LinkedIn neutral. Same SOCIALS pattern as v1 so
+          the accent discipline (one glow per viewport) carries over.
+        - Separated from the banner by `border-t border-border`.
+
+     3. Identity row (bottom)
+        - LogoMark + "Adrian Wupperman" on the left.
+        - Year + copyright on the right.
+        - Separated from the contact row by `border-t border-border`.
+
+   Section-level `border-t border-border/60` separates the whole
+   footer from Story (preserves the v1 pattern so upstream sections
+   don't notice the redesign).
+
+   Zero hardcoded hex — every color routes through a token.
+   Server component: no motion required.
    ------------------------------------------------------------------ */
 
 // Inline SVG icons for brands lucide-react v1.8 doesn't ship. All use
@@ -78,39 +91,32 @@ type Social = {
   label: string;
   /** Icon component. Icon size is controlled by `className`. */
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** mailto: never gets target/rel; external http(s) links always do. */
-  external: boolean;
-  /** The X/Twitter link earns prominence — neon color, larger icon, glow. */
+  /** The X link earns prominence — amber tint + glow. */
   prominent?: boolean;
 };
 
+// External social icons used on the contact row. Email is rendered
+// separately on the left, so it's not part of this list.
 const SOCIALS: Social[] = [
   {
     href: "https://x.com/adrianwupperman",
     label: "Follow on X",
     Icon: XIcon,
-    external: true,
     prominent: true,
   },
   {
     href: "https://github.com/adrianwupperman",
     label: "GitHub profile",
     Icon: GithubIcon,
-    external: true,
-  },
-  {
-    href: "mailto:hello@adrianwupperman.com",
-    label: "Email",
-    Icon: Mail,
-    external: false,
   },
   {
     href: "https://www.linkedin.com/in/adrianwupperman/",
     label: "LinkedIn profile",
     Icon: LinkedinIcon,
-    external: true,
   },
 ];
+
+const EMAIL_ADDRESS = "hello@adrianwupperman.com";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -120,73 +126,146 @@ export function Footer() {
       role="contentinfo"
       className={cn(
         "relative isolate w-full",
-        // Breathing room above (Story closes quiet) + balanced below.
-        "px-6 py-16 sm:px-10 sm:py-20 lg:px-16",
-        // Very faint hairline to separate from Story — 60% of the 8%
-        // white border token keeps it nearly invisible.
+        // Matches the v1 framing so Story's closing rhythm feels unchanged.
         "border-t border-border/60"
       )}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 sm:gap-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          {/* Identity cluster — name + tagline. */}
-          <div className="flex flex-col gap-1">
-            <span
-              className={cn(
-                "font-display text-base font-semibold tracking-tight text-foreground",
-                "sm:text-lg"
-              )}
-            >
-              Adrian Wupperman
-            </span>
-            <span className="text-sm text-muted-foreground">
-              Building in public.
-            </span>
-          </div>
+      <div className={cn("mx-auto max-w-5xl", "px-6 sm:px-10 lg:px-16")}>
+        {/* ----------------------------------------------------------
+            1. CTA banner — the loud moment. Gradient-border pill CTA
+            sits centered in a max-w-3xl column so the whole block
+            reads as one focal element, regardless of viewport width.
+            ---------------------------------------------------------- */}
+        <div
+          className={cn(
+            "mx-auto flex max-w-3xl flex-col items-center gap-6 text-center",
+            "py-16 sm:py-20"
+          )}
+        >
+          <span
+            className={cn(
+              "font-mono text-[0.7rem] tracking-wider text-neon-primary uppercase sm:text-xs"
+            )}
+          >
+            Stay in touch
+          </span>
+          <h2
+            className={cn(
+              "font-display font-semibold text-balance text-foreground",
+              "text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight tracking-tight"
+            )}
+          >
+            Let&rsquo;s keep shipping in public.
+          </h2>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Most of the build log lives on X. Follow along for the ships, the
+            rewrites, and the occasional half-baked thought.
+          </p>
 
-          {/* Social cluster — icon-only links. */}
+          <a
+            href="https://x.com/adrianwupperman"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow on X"
+            className={cn(
+              // Gradient-border pill — matches the styleguide hero-scale CTA.
+              "gradient-border",
+              "inline-flex items-center justify-center gap-2 rounded-full",
+              // Generous padding so the pill reads as a standalone CTA, not
+              // a form field. min-h-11 holds the 44px mobile touch target.
+              "min-h-11 px-8 py-4",
+              // Type — spec calls for `text-lg font-semibold`.
+              "text-lg font-semibold text-foreground",
+              // Motion: subtle opacity + scale on hover/focus.
+              "transition-[transform,opacity] duration-150 ease-out",
+              "hover:scale-[1.02] hover:opacity-90",
+              "focus-visible:scale-[1.02] focus-visible:opacity-90",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            )}
+          >
+            <XIcon aria-hidden className="size-5" />
+            <span>Follow on X</span>
+          </a>
+        </div>
+
+        {/* ----------------------------------------------------------
+            2. Contact row — email (left) + socials (right).
+            Stacked on mobile (email first, then the social row),
+            side-by-side from `sm` up with a visual balance between
+            the two clusters.
+            ---------------------------------------------------------- */}
+        <div
+          className={cn(
+            "flex flex-col gap-6 py-8",
+            "sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-10",
+            "border-t border-border"
+          )}
+        >
+          {/* Email — the second-most important CTA. Foreground text so
+              it reads as a live link rather than muted chrome. */}
+          <a
+            href={`mailto:${EMAIL_ADDRESS}`}
+            aria-label={`Email ${EMAIL_ADDRESS}`}
+            className={cn(
+              "group inline-flex items-center gap-3 self-start",
+              // 44px hit area vertically; horizontal padding + gap absorbs
+              // the rest. Rounded-sm so the focus ring looks tidy.
+              "min-h-11 rounded-sm py-2",
+              "text-sm text-muted-foreground sm:text-base",
+              "transition-colors duration-150 ease-out hover:text-foreground",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            )}
+          >
+            <Mail
+              aria-hidden
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground",
+                "transition-colors duration-150 ease-out group-hover:text-foreground"
+              )}
+            />
+            <span className="truncate">{EMAIL_ADDRESS}</span>
+          </a>
+
+          {/* Social icons — X (prominent), GitHub, LinkedIn. The one
+              sanctioned glow in this footer sits on the X button. */}
           <ul
             role="list"
             className="flex items-center gap-2 sm:gap-3"
             aria-label="Social links"
           >
-            {SOCIALS.map(({ href, label, Icon, external, prominent }) => (
+            {SOCIALS.map(({ href, label, Icon, prominent }) => (
               <li key={href}>
                 <a
                   href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={label}
-                  {...(external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : null)}
                   className={cn(
-                    // 44x44 hit target — internal padding sizes the icon to
-                    // ~20-24px depending on prominence.
+                    // 44x44 hit target.
                     "group inline-flex size-11 items-center justify-center rounded-full",
                     "border border-border bg-transparent",
-                    // Motion: border + color + scale + shadow only; no layout shift.
                     "transition-[color,border-color,background-color,transform,box-shadow] duration-200 ease-out",
-                    // Focus ring — token-driven, matches every other a11y ring on the site.
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     prominent
                       ? cn(
-                          // Prominent (X/Twitter): the signature neon, stronger
-                          // border tint at rest, full neon on hover, and the
-                          // one sanctioned glow in this footer.
+                          // Prominent (X): signature amber, amber-soft fill,
+                          // brighter border at rest, full amber on hover, and
+                          // the one sanctioned glow for this footer.
                           "text-neon-primary border-neon-primary/30 bg-neon-primary-soft",
-                          "hover:scale-[1.04] hover:border-neon-primary/60 hover:shadow-glow-primary"
+                          "hover:scale-[1.04] hover:border-neon-primary/60 hover:shadow-glow-primary",
+                          "focus-visible:scale-[1.04] focus-visible:shadow-glow-primary"
                         )
                       : cn(
-                          // Neutral: muted at rest; brighten border + text and
-                          // lift slightly on hover. No glow.
+                          // Neutral: muted at rest; brighten + lift on hover.
                           "text-muted-foreground",
-                          "hover:text-foreground hover:border-foreground/25 hover:bg-surface-elevated hover:scale-[1.04]"
+                          "hover:text-foreground hover:border-foreground/25 hover:bg-surface-elevated hover:scale-[1.04]",
+                          "focus-visible:text-foreground focus-visible:border-foreground/25 focus-visible:bg-surface-elevated focus-visible:scale-[1.04]"
                         )
                   )}
                 >
                   <Icon
                     aria-hidden
                     className={cn(
-                      "transition-transform duration-200 ease-out",
                       // Prominent icon is 24px; others 20px. Keeps hit target
                       // identical while the visual weight differs.
                       prominent ? "size-6" : "size-5"
@@ -198,9 +277,31 @@ export function Footer() {
           </ul>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          &copy; {year} Adrian Wupperman. All rights reserved.
-        </p>
+        {/* ----------------------------------------------------------
+            3. Identity row — logo + name (left), year + copyright (right).
+            Muted type, small rhythm — the quiet last word.
+            ---------------------------------------------------------- */}
+        <div
+          className={cn(
+            "flex flex-col gap-3 py-6",
+            "sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-8",
+            "border-t border-border"
+          )}
+        >
+          <div className="flex items-center gap-2.5">
+            <LogoMark
+              aria-hidden
+              className="h-5 w-7 shrink-0 text-foreground"
+            />
+            <span className="text-sm font-medium text-foreground">
+              Adrian Wupperman
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            &copy; {year} Adrian Wupperman. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );

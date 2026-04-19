@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Styleguide — Adrian Wupperman",
   description:
-    "Design system for adrianwupperman.com — dark + neon tokens, typography, spacing, radii, shadows, and the bento grid base.",
+    "Design system for adrianwupperman.com — v2 amber + electric blue palette with gradient, glass, and heavier glow utilities. v1 swatches kept below for diff.",
 };
 
 /* ------------------------------------------------------------------
@@ -11,6 +11,11 @@ export const metadata: Metadata = {
    Every value here is bound to a CSS variable from globals.css —
    no hardcoded hex / oklch in this file. If a card looks wrong,
    the fix lives in `app/globals.css`, not here.
+
+   v2 (April 2026): Palette pivoted from neon-green monochrome to an
+   amber → electric blue gradient identity (cryptoflow-inspired). The
+   v2 section sits at the top; the v1 swatches remain below so QA can
+   diff old vs new at a glance.
    ------------------------------------------------------------------ */
 
 type Swatch = {
@@ -79,47 +84,122 @@ const surfaceSwatches: Swatch[] = [
   },
 ];
 
-const neonSwatches: Swatch[] = [
+/* v2 palette swatches — amber primary, electric blue, violet tertiary. */
+const v2PaletteSwatches: Swatch[] = [
   {
-    name: "Neon Primary",
+    name: "Amber (primary)",
     utility: "bg-primary",
     token: "--primary / --neon-primary",
-    note: "Signature electric green. Headings, CTAs, brand accent.",
+    note: "Signature amber. CTA fills, eyebrows, brand accent.",
+    foreground: "text-primary-foreground",
+  },
+  {
+    name: "Amber Soft",
+    utility: "bg-neon-primary-soft",
+    token: "--neon-primary-soft",
+    note: "14% alpha wash — tinted card fills under amber eyebrows.",
+    foreground: "text-neon-primary",
+  },
+  {
+    name: "Electric Blue",
+    utility: "bg-neon-blue",
+    token: "--neon-blue",
+    note: "Cryptoflow-style info accent. Gradient partner to amber.",
+    foreground: "text-background",
+  },
+  {
+    name: "Blue Soft",
+    utility: "bg-neon-blue-soft",
+    token: "--neon-blue-soft",
+    note: "14% alpha wash for blue-tagged tiles.",
+    foreground: "text-neon-blue",
+  },
+  {
+    name: "Violet (tertiary)",
+    utility: "bg-neon-violet",
+    token: "--neon-violet",
+    note: "Retained for Story timeline + narrative accents. Not in CTA system.",
+    foreground: "text-background",
+  },
+  {
+    name: "Violet Soft",
+    utility: "bg-neon-violet-soft",
+    token: "--neon-violet-soft",
+    note: "Quiet violet wash — same role as v1.",
+    foreground: "text-neon-violet",
+  },
+];
+
+/* Gradient swatches — linear and soft, plus the radial wash. */
+const gradientSwatches: Array<{
+  name: string;
+  className: string;
+  token: string;
+  note: string;
+}> = [
+  {
+    name: "Amber → Blue",
+    className: "bg-gradient-amber-blue",
+    token: "--gradient-amber-blue",
+    note: "Signature linear gradient (135°). CTA fills, ring strokes, hero accents.",
+  },
+  {
+    name: "Amber → Blue · Soft",
+    className: "bg-gradient-amber-blue-soft",
+    token: "--gradient-amber-blue-soft",
+    note: "Same gradient at 25% alpha. Feature-card washes and behind-glass glows.",
+  },
+  {
+    name: "Radial Wash",
+    className: "bg-neon-wash",
+    token: "--gradient-amber-blue-radial",
+    note: "Two-layer radial — amber top-left, blue mid-right. Hero/background only.",
+  },
+];
+
+/* Kept from v1 so QA can diff. All six still resolve; *-primary and *-blue
+   now visibly render in the v2 colors because the underlying tokens moved. */
+const v1LegacyNeonSwatches: Swatch[] = [
+  {
+    name: "Neon Primary (v1 green → v2 amber)",
+    utility: "bg-primary",
+    token: "--primary / --neon-primary",
+    note: "v1 was electric green; v2 is amber. Same utility, new token value.",
     foreground: "text-primary-foreground",
   },
   {
     name: "Neon Primary Soft",
     utility: "bg-neon-primary-soft",
     token: "--neon-primary-soft",
-    note: "12% alpha wash — tinted card fills.",
+    note: "Wash variant — now amber-tinted.",
     foreground: "text-primary",
   },
   {
     name: "Neon Violet",
     utility: "bg-neon-violet",
     token: "--neon-violet",
-    note: "Secondary accent. Story-section highlights.",
+    note: "Unchanged from v1. Narrative / Story only in v2.",
     foreground: "text-background",
   },
   {
     name: "Neon Violet Soft",
     utility: "bg-neon-violet-soft",
     token: "--neon-violet-soft",
-    note: "Card glow behind violet-tagged bento tiles.",
+    note: "Unchanged from v1.",
     foreground: "text-neon-violet",
   },
   {
-    name: "Neon Blue",
+    name: "Neon Blue (retuned)",
     utility: "bg-neon-blue",
     token: "--neon-blue",
-    note: "Tertiary. Links, informational accents.",
+    note: "Retuned to electric blue (#3B82F6) for the cryptoflow gradient.",
     foreground: "text-background",
   },
   {
     name: "Neon Blue Soft",
     utility: "bg-neon-blue-soft",
     token: "--neon-blue-soft",
-    note: "Card glow behind blue-tagged bento tiles.",
+    note: "Wash variant — follows the retuned blue.",
     foreground: "text-neon-blue",
   },
 ];
@@ -198,22 +278,22 @@ const shadows: Array<{
     note: "Deeper on hover. Pairs with -translate-y-0.5.",
   },
   {
-    name: "Glow Primary",
+    name: "Glow Primary (Amber)",
     className: "shadow-glow-primary",
     token: "--shadow-glow-primary",
-    note: "Signature green halo. Used on featured card / CTA.",
-  },
-  {
-    name: "Glow Violet",
-    className: "shadow-glow-violet",
-    token: "--shadow-glow-violet",
-    note: "Violet halo for secondary highlight.",
+    note: "Signature amber halo. Heavier blur than v1 — hero CTA only.",
   },
   {
     name: "Glow Blue",
     className: "shadow-glow-blue",
     token: "--shadow-glow-blue",
-    note: "Cool halo for informational tiles.",
+    note: "Electric blue halo for informational tiles.",
+  },
+  {
+    name: "Glow Cross",
+    className: "shadow-glow-cross",
+    token: "--shadow-glow-cross",
+    note: "Amber ring + blue wash. The signature halo.",
   },
 ];
 
@@ -227,28 +307,60 @@ export default function StyleguidePage() {
 
       <div className="mx-auto flex max-w-6xl flex-col gap-24 px-6 pt-16 md:px-10">
         <Section
-          title="Palette"
+          title="Palette v2 — amber + blue"
           eyebrow="01"
-          description="A near-black surface, a warm near-white, and an electric-green signature. Violet and blue play support."
+          description="Amber as the signature (CTA fills, eyebrows, brand accent). Electric blue as the gradient partner (info accents, gradient halos). Violet retained as a quieter tertiary for the Story timeline."
+        >
+          <SwatchGrid items={v2PaletteSwatches} glow />
+        </Section>
+
+        <Section
+          title="Gradients"
+          eyebrow="02"
+          description="Three flavors: hard linear, soft linear (25% alpha), and the two-layer radial wash used behind the hero."
+        >
+          <GradientShowcase items={gradientSwatches} />
+        </Section>
+
+        <Section
+          title="Gradient border"
+          eyebrow="03"
+          description="Mask-composited 1.5px ring around any rounded container. Same recipe as cryptoflow's .gradient-border-btn — but routed through our CSS vars so tweaking --neon-primary updates every border."
+        >
+          <GradientBorderShowcase />
+        </Section>
+
+        <Section
+          title="Glass"
+          eyebrow="04"
+          description="Frosted surfaces used for the floating nav and pill badges. Backed by oklch whites at 4–5% alpha + 20px backdrop blur."
+        >
+          <GlassShowcase />
+        </Section>
+
+        <Section
+          title="Glow shadows"
+          eyebrow="05"
+          description="Heavier than v1 — 32px primary halo + 96px ambient wash. Rule still applies: one glow per viewport."
+        >
+          <ShadowShowcase />
+        </Section>
+
+        <Section
+          title="Surfaces"
+          eyebrow="06"
+          description="Elevation ladder — sunken below the page, cards above, popovers on top."
         >
           <SwatchGrid items={surfaceSwatches} />
         </Section>
 
-        <Section
-          title="Neon accents"
-          eyebrow="02"
-          description="Full-saturation only for accents, headings, and small highlights. *-soft variants are 12% alpha tints — safe under any body copy."
-        >
-          <SwatchGrid items={neonSwatches} glow />
-        </Section>
-
-        <Section title="Semantic" eyebrow="03">
+        <Section title="Semantic" eyebrow="07">
           <SwatchGrid items={semanticSwatches} />
         </Section>
 
         <Section
           title="Typography"
-          eyebrow="04"
+          eyebrow="08"
           description="Geist Sans across the stack. Tighter tracking at display sizes, generous leading for body."
         >
           <TypographyShowcase />
@@ -256,34 +368,34 @@ export default function StyleguidePage() {
 
         <Section
           title="Spacing"
-          eyebrow="05"
-          description="4pt base. Tokens as 1x, 2x, 3x, 4x, 5x, 6x, 8x, 10x, 12x, 16x, 20x, 24x."
+          eyebrow="09"
+          description="4pt base. Tokens as 1x through 24x."
         >
           <SpacingRuler />
         </Section>
 
         <Section
           title="Radii"
-          eyebrow="06"
-          description="Bento cards use xl / 2xl. Pills use 3xl. sm / md are for inline chrome."
+          eyebrow="10"
+          description="Bento cards use xl / 2xl. Pills use rounded-full. sm / md are for inline chrome."
         >
           <RadiiShowcase />
         </Section>
 
         <Section
-          title="Elevation & glow"
-          eyebrow="07"
-          description="Three glow shadows (primary / violet / blue) + a grounded card shadow. Use glow sparingly — hero and featured bento only."
+          title="Bento grid"
+          eyebrow="11"
+          description="12-col desktop, 6-col tablet, 1-col mobile. Cards span asymmetrically. Each card leans on a gradient glow that signals its category."
         >
-          <ShadowShowcase />
+          <BentoSample />
         </Section>
 
         <Section
-          title="Bento grid"
-          eyebrow="08"
-          description="12-col desktop, 6-col tablet, 1-col mobile. Cards span asymmetrically. Each card leans on a neon glow that signals its category."
+          title="Legacy — v1 neon swatches"
+          eyebrow="12"
+          description="Same six tiles as v1, rendered against the current tokens. Useful for diffing: the green tiles are now amber, the blue is retuned. If these match v2 above, the tokens are wired correctly."
         >
-          <BentoSample />
+          <SwatchGrid items={v1LegacyNeonSwatches} glow />
         </Section>
       </div>
     </main>
@@ -299,16 +411,20 @@ function Header() {
     <header className="border-b border-border bg-neon-wash">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 pb-16 pt-24 md:px-10">
         <span className="text-xs font-medium uppercase tracking-wider text-primary">
-          adrianwupperman.com · design system
+          adrianwupperman.com · design system · v2
         </span>
         <h1 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-tighter text-foreground md:text-6xl lg:text-7xl">
-          Dark. Neon. <span className="text-primary">Bento.</span>
+          Dark.{" "}
+          <span className="bg-gradient-amber-blue bg-clip-text text-transparent">
+            Amber → Blue.
+          </span>{" "}
+          Bento.
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          A tight design language built on CSS tokens. Electric green as the
-          signature accent, near-black as the stage, and a bento grid that
-          breathes asymmetrically. This page exists so the rest of the site has
-          a single source of truth to point at.
+          A tight design language built on CSS tokens. Amber signature +
+          electric blue gradient partner, near-black as the stage, and a bento
+          grid that breathes asymmetrically. v1 neon-green swatches kept at the
+          bottom so QA can diff.
         </p>
       </div>
     </header>
@@ -361,7 +477,7 @@ function SwatchGrid({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((swatch) => (
-        <SwatchCard key={swatch.token} swatch={swatch} glow={glow} />
+        <SwatchCard key={swatch.name} swatch={swatch} glow={glow} />
       ))}
     </div>
   );
@@ -400,6 +516,189 @@ function SwatchCard({ swatch, glow }: { swatch: Swatch; glow: boolean }) {
 }
 
 /* ------------------------------------------------------------------
+   Gradient, gradient-border, and glass showcases
+   ------------------------------------------------------------------ */
+
+function GradientShowcase({
+  items,
+}: {
+  items: Array<{
+    name: string;
+    className: string;
+    token: string;
+    note: string;
+  }>;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((g) => (
+        <div key={g.token} className="flex flex-col gap-3">
+          <div
+            className={`h-32 rounded-2xl border border-border ${g.className}`}
+            aria-hidden
+          />
+          <div className="flex flex-col gap-1">
+            <code className="text-xs text-foreground">{g.className}</code>
+            <code className="text-[11px] text-muted-foreground">{g.token}</code>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {g.note}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GradientBorderShowcase() {
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      {/* Pill button — the primary CTA pattern. */}
+      <button
+        type="button"
+        className="gradient-border rounded-full bg-background px-6 py-2.5 text-sm font-semibold text-foreground transition-transform duration-150 ease-out hover:scale-[1.02]"
+      >
+        Get started
+      </button>
+
+      {/* Larger pill — hero-scale CTA. */}
+      <button
+        type="button"
+        className="gradient-border rounded-full bg-background px-8 py-3 text-base font-semibold text-foreground transition-transform duration-150 ease-out hover:scale-[1.02]"
+      >
+        Follow on X
+      </button>
+
+      {/* Square-edged card with gradient border — for bento featured tiles. */}
+      <div className="gradient-border [--gb-width:2px] flex h-32 w-56 flex-col justify-between rounded-2xl bg-card p-5">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
+          Featured
+        </span>
+        <p className="text-sm text-foreground">
+          Gradient-bordered card. 2px stroke via <code>--gb-width</code>.
+        </p>
+      </div>
+
+      {/* Badge pill — narrative callout. */}
+      <span className="gradient-border inline-flex items-center gap-2 rounded-full bg-background px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-foreground">
+        <span
+          aria-hidden
+          className="size-2 rounded-full bg-gradient-amber-blue"
+        />
+        Shipping now
+      </span>
+    </div>
+  );
+}
+
+function GlassShowcase() {
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Pill — simulated floating nav. */}
+      <div className="relative isolate overflow-hidden rounded-3xl border border-border bg-neon-wash p-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <nav
+            className="glass-pill flex items-center gap-6 px-6 py-2.5"
+            aria-label="Glass pill sample"
+          >
+            <span className="font-mono text-sm font-semibold text-foreground">
+              AW
+            </span>
+            <span className="hidden h-4 w-px bg-border md:block" aria-hidden />
+            <a
+              href="#products"
+              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground md:inline"
+            >
+              Products
+            </a>
+            <a
+              href="#story"
+              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground md:inline"
+            >
+              Story
+            </a>
+            <button
+              type="button"
+              className="gradient-border rounded-full bg-background px-4 py-1.5 text-xs font-semibold text-foreground"
+            >
+              Follow
+            </button>
+          </nav>
+
+          {/* Spinning ring + label — cryptoflow hero pill replica. */}
+          <div className="glass-pill flex items-center gap-3 px-5 py-2.5">
+            <svg
+              className="size-5"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden
+            >
+              <defs>
+                <linearGradient
+                  id="sg-ring"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stopColor="oklch(0.78 0.17 70)" />
+                  <stop offset="100%" stopColor="oklch(0.66 0.18 258)" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="16"
+                cy="16"
+                r="12"
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="3"
+                fill="none"
+              />
+              <path
+                className="animate-spin-ring"
+                d="M 16 4 A 12 12 0 0 1 28 16"
+                stroke="url(#sg-ring)"
+                strokeWidth="3"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+            <span className="text-xs font-medium tracking-wide text-foreground">
+              Shipping in public
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Glass card — squared surface for dialogs / feature blocks. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-8">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-primary">
+            Glass card
+          </span>
+          <p className="mt-3 text-base leading-relaxed text-foreground">
+            A frosted slab. 4% white fill, 20px blur, hairline border, and a
+            grounded card shadow. Sits over any background — the hero wash,
+            video, or plain dark.
+          </p>
+        </div>
+        <div className="glass-card p-8">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-neon-blue">
+            Glass card · blue accent
+          </span>
+          <p className="mt-3 text-base leading-relaxed text-foreground">
+            Same surface, different eyebrow. Accent colors swap without touching
+            the glass itself — keep the chrome consistent, let the label do the
+            signaling.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------
    Typography showcase
    ------------------------------------------------------------------ */
 
@@ -407,9 +706,20 @@ function TypographyShowcase() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-8 shadow-card">
-        <TypeRow meta="Display · 72 · tracking -0.04em · leading 0.95">
-          <p className="text-[72px] font-semibold leading-[0.95] tracking-tighter">
+        <TypeRow meta="Display 3xl · clamp(3rem → 144px) · tracking -0.04em">
+          <p
+            className="font-semibold leading-[0.95] tracking-tighter"
+            style={{ fontSize: "var(--text-display-3xl)" }}
+          >
             Build in public.
+          </p>
+        </TypeRow>
+        <TypeRow meta="Display 2xl · clamp(2.75rem → 120px)">
+          <p
+            className="font-semibold leading-[0.95] tracking-tighter"
+            style={{ fontSize: "var(--text-display-2xl)" }}
+          >
+            Adrian Wupperman
           </p>
         </TypeRow>
         <TypeRow meta="H1 · 48 · tracking -0.02em">
@@ -421,11 +731,6 @@ function TypographyShowcase() {
           <h2 className="text-3xl font-semibold tracking-tight">
             A designer who writes code.
           </h2>
-        </TypeRow>
-        <TypeRow meta="H3 · 22 · tracking -0.01em">
-          <h3 className="text-[22px] font-medium tracking-tight">
-            The story so far.
-          </h3>
         </TypeRow>
       </div>
 
@@ -444,14 +749,14 @@ function TypographyShowcase() {
             I&apos;d miss if it disappeared. Subscribe to follow the next one.
           </p>
         </TypeRow>
-        <TypeRow meta="Small · 13 · tracking 0.025em">
-          <p className="text-[13px] tracking-wide text-muted-foreground">
-            Footnote, metadata, or caption.
-          </p>
-        </TypeRow>
         <TypeRow meta="Eyebrow · 12 · uppercase · tracking 0.1em">
           <p className="text-xs font-medium uppercase tracking-[0.1em] text-primary">
             Currently Shipping
+          </p>
+        </TypeRow>
+        <TypeRow meta="Gradient text clip · display headline">
+          <p className="bg-gradient-amber-blue bg-clip-text text-4xl font-semibold tracking-tight text-transparent">
+            Where wealth takes shape.
           </p>
         </TypeRow>
         <TypeRow meta="Mono · 13 · Geist Mono">
@@ -570,18 +875,18 @@ function BentoSample() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12 lg:gap-5">
       <BentoCard
         className="md:col-span-6 lg:col-span-6 lg:row-span-2"
-        accent="primary"
+        accent="cross"
         eyebrow="Now"
         title="Shipping something small every week."
-        body="A reminder that momentum is built one small thing at a time. The primary neon lives on the hero card — the brand beacon."
+        body="The cross-gradient halo — amber ring + blue wash. Reserved for the hero / featured tile, one per viewport."
         minHeight="min-h-64 md:min-h-80"
       />
       <BentoCard
         className="md:col-span-3 lg:col-span-3 lg:row-span-2"
-        accent="violet"
-        eyebrow="Story"
-        title="From designer to shipped."
-        body="A quieter tile with a violet glow — used for story-style content. Still the same grid, different rhythm."
+        accent="primary"
+        eyebrow="Build"
+        title="Tooling, small products."
+        body="Amber glow. Primary signature halo — use on CTA-adjacent tiles."
         minHeight="min-h-64 md:min-h-80"
       />
       <BentoCard
@@ -589,7 +894,7 @@ function BentoSample() {
         accent="blue"
         eyebrow="Writing"
         title="Twitter-first. Blog second."
-        body="Blue glow for informational tiles — writing, archives, links."
+        body="Electric blue glow for informational tiles — writing, archives, links."
         minHeight="min-h-64 md:min-h-80"
       />
       <BentoCard
@@ -604,20 +909,26 @@ function BentoSample() {
         accent="primary-soft"
         eyebrow="Open"
         title="Open-source where it makes sense."
-        body="Soft-tinted primary — same neon, dialed down to a wash."
+        body="Soft-tinted amber — same signature, dialed down to a wash."
       />
       <BentoCard
         className="md:col-span-2 lg:col-span-4"
         accent="none"
         eyebrow="Links"
         title="Say hi →"
-        body="Footer-adjacent CTA tile. Links out to Twitter, GitHub, email."
+        body="Footer-adjacent CTA tile. Links out to X, GitHub, email."
       />
     </div>
   );
 }
 
-type BentoAccent = "primary" | "violet" | "blue" | "primary-soft" | "none";
+type BentoAccent =
+  | "primary"
+  | "violet"
+  | "blue"
+  | "cross"
+  | "primary-soft"
+  | "none";
 
 function BentoCard({
   className = "",
@@ -641,10 +952,12 @@ function BentoCard({
         ? "shadow-glow-violet"
         : accent === "blue"
           ? "shadow-glow-blue"
-          : "shadow-card";
+          : accent === "cross"
+            ? "shadow-glow-cross"
+            : "shadow-card";
 
   const eyebrowClass =
-    accent === "primary" || accent === "primary-soft"
+    accent === "primary" || accent === "primary-soft" || accent === "cross"
       ? "text-primary"
       : accent === "violet"
         ? "text-neon-violet"
