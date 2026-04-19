@@ -1,9 +1,11 @@
 import { Hero } from "@/components/sections/Hero";
+import { ProductsBento } from "@/components/sections/ProductsBento";
 
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col">
       <Hero />
+      <ProductsBento />
     </main>
   );
 }
